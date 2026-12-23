@@ -1,0 +1,8 @@
+﻿"area","run","time","baseline","path","status","baseline_sha256","observed_sha256","decision","reason"
+"Demo","2","2026-12-23T09:16:53+05:30","1","app.conf","Modified","de6f174857a995752bbed259159ba21a78d7c4e7d1bd8051ed2c17b63f81d521","02c9a13954a0c671e504c16e6ccba665dc70def40c5b1c0af204396b0cce4137","Unexpected","Logging was disabled without approval in the test scenario."
+"Demo","2","2026-12-23T09:16:53+05:30","1","notes.txt","Modified","2cbfaf4c20c7513d1df2526f07cd40d1a473289ed319b7b9eec5074a7f01b60c","b427ca01014ade2830d5223414b7f15439dac193a795f7fbdb339d52bee3f2a6","Expected","The planned edit changed Draft to Final."
+"Demo","2","2026-12-23T09:16:53+05:30","1","archive.txt","Missing","fbfd3577bb45ac6e5ac8c84b226662a0d4136e2e111fa8c38403e4e08cba05fd","","Expected","The lab plan called for removing this archive."
+"Demo","2","2026-12-23T09:16:53+05:30","1","debug.log","Added","","cb3ce7e3fde73aa2d46df4c0437fb2f4ca2cb609692ec55b532c85e433448c6f","Unexpected","The lab plan did not approve a new debug log."
+"Demo","2","2026-12-23T09:16:53+05:30","1","assets/colors.css","Unchanged","d71beb7d65798f0df15c64bc9d5a9726e5b8a2e97856f32ece21eb23515f1900","d71beb7d65798f0df15c64bc9d5a9726e5b8a2e97856f32ece21eb23515f1900","",""
+"Demo","2","2026-12-23T09:16:53+05:30","1","inventory.csv","Unchanged","0bc9f6046f3c93516d8bf4b053065ac0593a2f588e0481ce37299931b2ffd802","0bc9f6046f3c93516d8bf4b053065ac0593a2f588e0481ce37299931b2ffd802","",""
+"Demo","2","2026-12-23T09:16:53+05:30","1","policy.txt","Unchanged","9aded5eeafb0a59e303c1cdbd1f768b4bed172a5504580bff4ab33d494548bf6","9aded5eeafb0a59e303c1cdbd1f768b4bed172a5504580bff4ab33d494548bf6","",""

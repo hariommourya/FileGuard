@@ -1,0 +1,13 @@
+test_demo (__main__.Checks.test_demo) ... ok
+test_demo_guard (__main__.Checks.test_demo_guard) ... ok
+test_empty_folder (__main__.Checks.test_empty_folder) ... ok
+test_known_digest (__main__.Checks.test_known_digest) ... ok
+test_no_baseline (__main__.Checks.test_no_baseline) ... ok
+test_rename (__main__.Checks.test_rename) ... ok
+test_review (__main__.Checks.test_review) ... ok
+test_watch_and_history (__main__.Checks.test_watch_and_history) ... ok
+
+----------------------------------------------------------------------
+Ran 8 tests in 0.335s
+
+OK
