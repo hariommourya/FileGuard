@@ -1,6 +1,8 @@
 # FileGuard | Project 14
 File-Integrity Verification · ABES Engineering College · Hariom Mourya · CSE-26
 
+**Source code and project files:** [https://github.com/hariommourya/FileGuard](https://github.com/hariommourya/FileGuard)
+
 ## Run on Windows
 1. Extract the entire ZIP to a writable folder. Keep app.py and dashboard.html together.
 2. Use Python 3.10 or later (tested with 3.14). No pip installation, admin rights or network connection needed.
