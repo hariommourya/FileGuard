@@ -1,0 +1,53 @@
+<!doctype html><meta charset=utf-8><meta name=viewport content="width=device-width, initial-scale=1"><title>FileGuard | Integrity console</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f3f6fa;color:#102640;font:16px 'Segoe UI',sans-serif}header{background:#102640;color:white}nav,main{width:min(1160px,94%);margin:auto}nav,.line{display:flex;align-items:center;gap:12px;flex-wrap:wrap}nav{height:76px}nav strong{font-size:25px;letter-spacing:-1px;margin-right:26px}nav small{color:#aeddde;margin-left:auto}button,select,input{font:600 15px 'Segoe UI';padding:10px 16px;border-radius:7px;border:1px solid #d4dfea;background:white;color:#214261;cursor:pointer}nav button{background:transparent;color:#bbcbde;border:none}nav .on{background:#29445d;color:white}.primary{background:#006e60;color:white;border-color:#006e60}button:hover{filter:brightness(.91)}h1{font-size:34px;letter-spacing:-1px;margin:4px 0}h2{font-size:21px;margin:0}p,small{color:#536881}p{margin:6px 0;line-height:1.5}.grow{flex:1}.panel{background:white;border:1px solid #dce4ec;border-radius:12px;margin-top:20px;overflow:auto}main{padding:30px 0}.tag{letter-spacing:1.7px;font:bold 12px 'Segoe UI';color:#007465}.stats{display:grid;grid-template-columns:repeat(5,1fr);padding:22px 0}.stats div{padding:0 26px;border-right:1px solid #e2e9ef}.stats b{display:block;font-size:34px}.stats div:last-child{border:none}.pad{padding:18px 24px}table{width:100%;border-collapse:collapse;text-align:left;white-space:nowrap}td,th{padding:14px 24px;border-top:1px solid #e5ebf2}th{color:#556d86;font-size:13px;background:#f7f9fc}td:first-child{font-weight:600}td button{font-size:14px;padding:5px 12px}code{font:14px Consolas,monospace;color:#455f78}.pill{padding:4px 10px;border-radius:5px;background:#edf1f7;font-size:14px;font-weight:600}.Modified{color:#955000}.Added{color:#205ab7}.Missing,.Unexpected{color:#b32c45}.Unchanged,.Expected{color:#007462}.pill.Modified{background:#fff1cf}.pill.Unchanged{background:#ddf6ef}.pill.Added{background:#e3edff}.pill.Missing{background:#ffe7ec}dialog{border:none;border-radius:14px;width:min(680px,96%);padding:30px;color:inherit}dialog::backdrop{background:#0e253c88}dialog code{display:block;overflow-wrap:anywhere;background:#edf3f8;padding:12px;margin:7px 0 20px}input{min-width:0;width:100%;font-weight:400;cursor:text}footer{margin:18px 0;color:#576e85;font-size:14px}@media(max-width:800px){.stats{grid-template-columns:repeat(2,1fr)}nav{height:auto;padding:12px 0}nav small{display:none}.stats div{padding:8px}}
+</style>
+<header><nav><svg width="32" height="38" viewBox="0 0 32 38" fill="none" stroke="#68e2c6" stroke-width="3"><path d="M16 2L30 7V18Q30 29 16 36Q2 29 2 18V7Z"/><path d="M9 18L14 23L24 12"/></svg><strong>FileGuard</strong><button id="demo" onclick="switchTo('Demo')">Demo lab</button><button id="watch" onclick="switchTo('Watch')">My files</button><small>●  Local session &nbsp; / &nbsp; SHA-256</small></nav></header>
+<main id="app"></main><dialog id="detail"></dialog>
+<script>
+let area='Demo',runs=[],idx=0,filter='All'
+const $=s=>document.querySelector(s), esc=s=>String(s).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;')
+async function api(op,p={}){
+ try{let context=area,res=await fetch('/api',{method:'POST',headers:{'X-Key':'TOKEN_HERE'},body:JSON.stringify({op,area,...p})}),data=await res.json()
+ if(context!==area)return
+ if(data.error)return alert(data.error)
+ runs=data;idx=0;filter='All';detail.close();render()
+ }catch(e){alert('Connection lost. Check the FileGuard terminal and reload.')}
+}
+function switchTo(a){area=a;api('read')}
+function baseline(){if(!runs.length||confirm('Trust the current Watch files as a new baseline? Old scans remain in history.'))api('baseline')}
+function render(){
+ demo.className=area=='Demo'?'on':'';watch.className=area=='Watch'?'on':''
+ let d=area=='Demo',r=runs[idx],rows=r?.rows||[],base=runs.slice(idx).find(x=>x.kind=='Baseline'),changes=rows.filter(x=>x.status!='Unchanged'),pending=changes.filter(x=>!x.review).length
+ let html='<div class="line"><div class="grow"><div class="tag">'+(d?'DEMO LAB':'WATCH FOLDER')+'</div><h1>File integrity overview</h1><p>'+(r?'Baseline #'+base.id+' &nbsp; / &nbsp; '+base.time.replace('T',' '):'Record a trusted copy of each file’s SHA-256 digest.')+'</p></div>'
+ if(!d)html+='<button onclick="baseline()">'+(r?'New baseline':'Record baseline')+'</button>'
+ if(d&&!r)html+='<button class="primary" onclick="api(\'start\')">Create demo baseline</button>'
+ if(d&&runs.length==1)html+='<button onclick="api(\'simulate\')">Simulate changes</button>'
+ if(r)html+='<button class="primary" onclick="api(\'scan\')">Verify files</button>'
+ html+='</div>'
+ if(!r){app.innerHTML=html+'<section class="panel pad"><h2>'+(d?'Six files, one controlled experiment':'Use copies of your own files')+'</h2><p>'+(d?'Create the sample files, then select Simulate changes to edit two files, remove one and add one. Only the generated Demo folder is affected.':'Place files inside the Watch folder next to app.py. Record a baseline, edit a copy, then verify it here. FileGuard only reads this folder.')+'</p></section>';return}
+ let types=['Total paths','Unchanged','Modified','Added','Missing']
+ html+='<div class="panel stats">'+types.map((t,i)=>'<div><span>'+t+'</span><b class="'+t+'">'+(i?rows.filter(x=>x.status==t).length:rows.length)+'</b></div>').join('')+'</div>'
+ html+='<section class="panel"><div class="line pad"><h2 class="grow">'+(r.kind=='Baseline'?'Trusted baseline':'Verification results')+'</h2><select aria-label="Scan history" onchange="idx=+this.value;render()">'+runs.map((x,i)=>'<option value="'+i+'" '+(i==idx?'selected':'')+'>#'+x.id+' · '+x.kind+' · '+x.time.slice(0,19).replace('T',' ')+'</option>').join('')+'</select><select aria-label="Filter" onchange="filter=this.value;render()">'+['All','Changes',...types.slice(1)].map(t=>'<option '+(filter==t?'selected':'')+'>'+t+'</option>').join('')+'</select><button onclick="downloadCSV()">Export CSV</button></div><table><thead><tr><th>Relative path</th><th>Status</th><th>Baseline hash</th><th>Observed hash</th><th>Review</th><th>Details</th></tr></thead><tbody>'
+ const short=h=>h?h.slice(0,12)+'…':'—'
+ rows.forEach((x,i)=>{if(filter=='All'||filter==x.status||filter=='Changes'&&x.status!='Unchanged')html+='<tr><td>'+esc(x.name)+'</td><td><span class="pill '+x.status+'">'+x.status+'</span></td><td><code>'+short(x.before)+'</code></td><td><code>'+short(x.after)+'</code></td><td class="'+x.review+'">'+(x.review||(x.status=='Unchanged'?'—':'Pending'))+'</td><td><button onclick="inspect('+i+')">Inspect</button></td></tr>'})
+ app.innerHTML=html+'</tbody></table></section><footer class="line"><span class="grow">'+changes.length+' changes &nbsp; / &nbsp; '+pending+' pending review</span>Inspect a row to see both full hashes. CSV includes all paths.</footer>'
+}
+function inspect(i){
+ let x=runs[idx].rows[i]
+ detail.innerHTML='<div class="line"><h2 class="grow">'+esc(x.name)+'</h2><button onclick="detail.close()">Close</button></div><p>'+x.status+' · SHA-256</p>Baseline<code>'+ (x.before||'Absent')+'</code>Observed<code>'+(x.after||'Absent')+'</code>'
+ if(x.status!='Unchanged'&&!idx){
+ detail.innerHTML+='<p>Reviewer decision</p><div class="line"><select id="decision"><option>Expected</option><option>Unexpected</option></select><input id="reason" maxlength="240" placeholder="Explain the change"><button class="primary" onclick="saveReview('+i+')">Save review</button></div>'
+ decision.value=x.review||'Expected';reason.value=x.note
+ }else if(x.note)detail.innerHTML+='<p>'+x.review+' · '+esc(x.note)+'</p>'
+ detail.showModal()
+}
+function saveReview(i){api('review',{id:runs[0].id,name:runs[0].rows[i].name,review:decision.value,note:reason.value})}
+function downloadCSV(){
+ let r=runs[idx],b=runs.slice(idx).find(x=>x.kind=='Baseline')
+ const quote=v=>{let s=String(v);return '"'+(/^[\s]*[=+@-]/.test(s)?"'":'')+s.replaceAll('"','""')+'"'}
+ let lines=[['area','run','time','baseline','path','status','baseline_sha256','observed_sha256','decision','reason'],...r.rows.map(x=>[area,r.id,r.time,b.id,x.name,x.status,x.before,x.after,x.review,x.note])]
+ let a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+lines.map(l=>l.map(quote).join(',')).join('\r\n')],{type:'text/csv'}));a.download='FileGuard-'+area+'-'+r.id+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),2000)
+}
+api('read')
+</script>
